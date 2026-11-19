@@ -14,7 +14,13 @@ export class Keybindings {
         this.ext = ext;
         this.global = {
             'activate-launcher': () => ext.window_search.open(ext),
-            'tile-enter': () => ext.tiler.enter(ext),
+            'tile-enter': () => {
+                if (ext.tiler.window) {
+                    ext.tiler.accept(ext);
+                } else {
+                    ext.tiler.enter(ext);
+                }
+            },
             'pile-previous': () => ext.auto_tiler?.cycle_pile(ext, false),
             'pile-next': () => ext.auto_tiler?.cycle_pile(ext, true),
         };
