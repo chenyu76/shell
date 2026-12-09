@@ -364,7 +364,7 @@ export class ShellWindow {
             );
         };
 
-        return !ext.contains_tag(this.entity, Tags.Floating) && tile_checks();
+        return !this.meta.is_fullscreen() && !ext.contains_tag(this.entity, Tags.Floating) && tile_checks();
     }
 
     is_transient(): boolean {

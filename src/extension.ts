@@ -347,9 +347,9 @@ export class Ext extends Ecs.System<ExtEvent> {
 
                 if (event.kind.tag === 1) {
                     const movement = this.movements.remove(win.entity);
-                    // Only tiled requests can be discarded: the tree rebuilds
-                    // their geometry after the lock screen releases the displays.
-                    if (!movement || (sessionMode.isLocked && this.auto_tiler?.attached.contains(win.entity))) return;
+                    if (!movement || win.meta.is_fullscreen()) return;
+                    // The tree restores tiled requests discarded while locked.
+                    if (sessionMode.isLocked && this.auto_tiler?.attached.contains(win.entity)) return;
 
                     this.window_animations.move(win, movement, this.should_animate_window(win));
 
@@ -387,26 +387,7 @@ export class Ext extends Ecs.System<ExtEvent> {
                         break;
 
                     case WindowEvent.Fullscreen:
-                        if (this.auto_tiler) {
-                            let attachment = this.auto_tiler.attached.get(win.entity);
-                            if (attachment) {
-                                if (!win.meta.is_fullscreen()) {
-                                    let fork = this.auto_tiler.forest.forks.get(win.entity);
-                                    if (fork) {
-                                        this.auto_tiler.reflow(this, win.entity);
-                                    }
-                                    if (win.stack !== null) {
-                                        this.auto_tiler.forest.stacks.get(win.stack)?.set_visible(true);
-                                    }
-                                } else {
-                                    // not full screened
-                                    if (win.stack !== null) {
-                                        this.auto_tiler.forest.stacks.get(win.stack)?.set_visible(false);
-                                    }
-                                }
-                            }
-                        }
-
+                        this.on_fullscreen(win);
                         break;
                 }
 
@@ -1647,6 +1628,26 @@ export class Ext extends Ecs.System<ExtEvent> {
                     }
                 }
             });
+        }
+    }
+
+    /** Fullscreen temporarily removes a window from the layout without changing floating rules. */
+    on_fullscreen(win: Window.ShellWindow) {
+        const tiler = this.auto_tiler;
+        if (!tiler) return;
+
+        if (win.meta.is_fullscreen()) {
+            if (win.stack === null) return;
+
+            win.was_attached_to = tiler.forest.stacks.get(win.stack) ?? undefined;
+            // Keep Mutter's fullscreen frame instead of restoring the old floating frame.
+            win.ignore_detach = true;
+            this.movements.remove(win.entity);
+            tiler.detach_window(this, win.entity);
+        } else if (win.stack !== null) {
+            tiler.reflow(this, win.entity);
+        } else {
+            tiler.restore_window(this, win);
         }
     }
 

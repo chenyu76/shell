@@ -79,9 +79,6 @@ export class Stack {
     /** The area which the windows of this stack are arranged within */
     rect: Rectangular = { width: 0, height: 0, x: 0, y: 0 };
 
-    /** Whether the windows may be displayed, disabled while one of them is fullscreen */
-    private visible: boolean = true;
-
     /** Prevents a re-entrant arrangement, which raising a window may trigger */
     private arranging: boolean = false;
 
@@ -300,7 +297,7 @@ export class Stack {
             const actor = this.ext.windows.get(entity)?.meta.get_compositor_private() ?? null;
             if (!actor) continue;
 
-            if (permitted && (this.visible || Ecs.entity_eq(entity, this.active))) {
+            if (permitted) {
                 actor.show();
             } else {
                 actor.hide();
@@ -328,12 +325,6 @@ export class Stack {
 
             if (permitted) this.arrange();
         });
-    }
-
-    /** Sets whether the windows may be displayed, which fullscreen windows disable */
-    set_visible(visible: boolean) {
-        this.visible = visible;
-        this.reset_visibility(this.permitted_to_show());
     }
 
     /** Displays a window in front of the others, swapping it with the window in front */
@@ -476,7 +467,6 @@ export class Stack {
         const showing =
             count > 1 &&
             band >= MIN_TITLE_BAND * this.ext.dpi &&
-            this.visible &&
             this.permitted_to_show() &&
             !this.is_dragged();
 

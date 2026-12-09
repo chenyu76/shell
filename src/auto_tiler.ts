@@ -231,6 +231,7 @@ export class AutoTiler {
      * - Then tries to tile onto a monitor
      */
     auto_tile(ext: Ext, win: ShellWindow, ignore_focus: boolean = false) {
+        if (!win.is_tilable(ext)) return;
         const result = this.fetch_mode(ext, win, ignore_focus);
         this.detach_window(ext, win.entity);
         if (result.kind == ERR) {
@@ -267,6 +268,7 @@ export class AutoTiler {
 
     /** Restores into the original live pile, otherwise uses normal placement. */
     restore_window(ext: Ext, win: ShellWindow) {
+        if (win.meta.minimized || !win.is_tilable(ext)) return;
         const previous = win.was_attached_to;
         delete win.was_attached_to;
         if (previous && previous.entities.length > 0) {

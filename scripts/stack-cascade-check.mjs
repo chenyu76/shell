@@ -358,7 +358,10 @@ check('titles disappear when hidden, removed, destroyed or too small', () => {
         const s = scenario([32, action === 'thin' ? 8 : 32], AREA, ['a', 'b', 'c'], ['a', 'b', 'c']);
         const dropped = s.stack.entities[0];
         const name = s.ext.windows.get(dropped).name;
-        if (action === 'hide') s.stack.set_visible(false);
+        if (action === 'hide') {
+            s.stack.workspace = 1;
+            s.stack.reset_visibility(false);
+        }
         if (action === 'remove') s.stack.remove(dropped);
         if (action === 'destroy') s.stack.destroy();
         assert.deepEqual(titles(), action === 'remove'

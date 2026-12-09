@@ -28,6 +28,7 @@ leaving the current desktop unchanged. The harness prints the saved GNOME log pa
 python3 scripts/constrained-window-runtime-check.py
 python3 scripts/pile-close-runtime-check.py
 python3 scripts/pile-grab-runtime-check.py
+python3 scripts/pile-fullscreen-runtime-check.py
 python3 scripts/multi-monitor-runtime-check.py
 python3 scripts/pile-lock-runtime-check.py
 ```
@@ -37,6 +38,7 @@ python3 scripts/pile-lock-runtime-check.py
 | `constrained-window-runtime-check.py` | Minimum-sized Wayland windows still move; decorated and undecorated windows, animations on and off. |
 | `pile-close-runtime-check.py` | Closing a rotated pile's front preserves survivor origins and produces one resize animation. |
 | `pile-grab-runtime-check.py` | Clicks, short drags and move/resize grabs hold the pile still and restore its slots after release. |
+| `pile-fullscreen-runtime-check.py` | Fullscreen windows leave the tiling tree; remaining members fill the pile during focus, rotation and restacking; exiting fullscreen restores membership. |
 | `multi-monitor-runtime-check.py` | All four focus directions, empty-direction cycling and wraparound, cross-screen focus, shared secondary layouts, raise-only clicks and workspace changes. |
 | `pile-lock-runtime-check.py` | Lock/unlock restores overlapping native frames, including queued rotations, display reconnection and untiled movements. |
 
@@ -56,6 +58,7 @@ Repeat display checks with horizontal and vertical layouts and different scales.
 - [ ] Move, split, swap and resize windows with keyboard and mouse. Minimize and restore them; float and retile them; empty a pile down to its last window.
 - [ ] Close front and background windows during an animation. The remaining windows resize together without a jump or leftover snapshot.
 - [ ] Maximize, fullscreen, minimize, enter overview or disable the extension during movement. Native effects finish without a stuck transform or invisible window. Also test with system animations disabled.
+- [ ] Fullscreen a pile member and focus or cycle through its ordinary siblings. The fullscreen window is skipped and the remaining windows fill the pile. Exiting fullscreen restores membership; floating windows remain floating.
 - [ ] Lock during a pile rotation, then unlock. Repeat with displays sleeping or reconnecting. Piles retain exposed edges, membership and usable shortcuts.
 - [ ] Change the primary monitor, unplug/reconnect a display, and switch workspace mode. Check placement, gaps and the active hint on each screen.
 - [ ] Reset Windows preserves the focused front window and other workspaces, including when tiling was disabled. Dialogs and windows pinned to all workspaces stay out of the reset.
