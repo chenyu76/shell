@@ -60,8 +60,13 @@ export default class PileFullscreenCheck extends Extension {
         this.pile = ext.auto_tiler.forest.stacks.get(ext.get_window(metas[0]).stack);
         const window = ext.windows.get(this.pile.active);
         this.fullscreen_window = window;
+        const top = () => global.display.sort_windows_by_stacking(metas).at(-1);
+        window.activate(false);
+        await wait_for('focused pile front', () => window.meta.has_focus() && top() === window.meta);
         window.meta.make_fullscreen();
         await delay(1100);
+        check(top() === window.meta, 'Pile covered the fullscreen window on entry');
+        this.assert_pile('fullscreen entry', true);
 
         // The headless compositor has no interactive seat, so deliver focus explicitly.
         const ordinary = ext.windows.get(this.pile.entities[0]);
@@ -74,6 +79,7 @@ export default class PileFullscreenCheck extends Extension {
             action();
             await delay(600);
             check(window.rect().eq(monitor), name + ': native fullscreen geometry changed');
+            check(top() === ext.windows.get(this.pile.active).meta, name + ': pile front is not on top');
             this.assert_pile(name + ' while sibling stays fullscreen', true);
         }
 
@@ -125,4 +131,4 @@ export default class PileFullscreenCheck extends Extension {
 
 if __name__ == '__main__':
     run(Path(__file__).with_name('pile-runtime-client.mjs').read_text(), CHECK,
-        'pile-fullscreen-check', 5, seconds=20)
+        'pile-fullscreen-check', 6, seconds=20)

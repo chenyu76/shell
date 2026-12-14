@@ -82,7 +82,9 @@ export class Stack {
     /** Prevents a re-entrant arrangement, which raising a window may trigger */
     private arranging: boolean = false;
 
-    /** Whether the windows must be raised, in order to match the display order */
+    /** Removing a member or resizing the pile preserves relative order.
+     * Raising the survivors would cover a window that just went fullscreen.
+     */
     private reorder: boolean = true;
 
     /** How often the pile was rotated in a row, and in which direction */
@@ -115,7 +117,6 @@ export class Stack {
 
     /** Arranges the current order within the area assigned by the tree. */
     update_layout(area: Rectangular) {
-        this.reorder = true;
         this.rect = { x: area.x, y: area.y, width: area.width, height: area.height };
         this.auto_activate();
     }
@@ -221,9 +222,7 @@ export class Stack {
         this.order.splice(idx, 1);
 
         this.keep_titles(this.order);
-
         this.reset_cycle();
-        this.reorder = true;
 
         // The window is no longer hidden behind the others.
         const window = this.ext.windows.get(entity);
